@@ -1,0 +1,16 @@
+## Interface: 30300
+## Title: Raider Points
+## Notes: Puntuación automática para raiders de WotLK 3.3.5: puntos por jefes, tiempo en banda y penalizaciones por errores. Progreso de bandas, ranking, historial y sincronización.
+## Author: Don Arequipa - Líder de Comunidad Wargames
+## Version: 3.1.1
+## X-Dedicatoria: Hecho por Don Arequipa - Líder de Comunidad Wargames
+## SavedVariables: RaiderPointsDB
+## SavedVariablesPerCharacter: RaiderPointsCharDB
+
+Data.lua
+Core.lua
+Tracker.lua
+Sync.lua
+Canal.lua
+UI.lua
+RaiderPoints.lua
