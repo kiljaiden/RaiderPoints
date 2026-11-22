@@ -1,69 +1,92 @@
-# Campañas de Guerra (WoW 3.3.5a)
+# 🏆 Raider Points (WotLK 3.3.5a)
 
-**Campañas de Guerra** es un addon para World of Warcraft: Wrath of the Lich King (3.3.5a) que fusiona temporizadores de campos de batalla (basados en *Capping*) con un sistema completo de campañas JcJ en mundo abierto (inspirado en *Overlord*), sincronizado entre jugadores sin requerir modificaciones en el servidor.
+![Version](https://img.shields.io/badge/versión-3.1.1-blue)
+![WoW Version](https://img.shields.io/badge/WoW-3.3.5a%20(WotLK)-orange)
+![License](https://img.shields.io/badge/licencia-MIT-green)
 
----
-
-## Características Principales
-
-### Frentes, Captura y Recursos
-* **58 Frentes Conquistables:** Abarca todas las zonas exteriores con una red de nodos conectados entre capitales.
-* **Mecánica de Captura Dinámica:** Activa el JcJ, desmonta y permanece dentro del círculo para capturar. La velocidad escala hasta un **+50%** según la superioridad numérica y es compatible con grupos de facciones cruzadas.
-* **Tiempos Base por Objetivo:**
-  * Punto normal: `2 minutos`
-  * Avanzada: `5 minutos` *(controlarla retrasa 30 segundos las capturas enemigas en ese frente)*
-  * Capital: `8 minutos`
-  * Fortaleza: `10 minutos` *(las 5 fortalezas quedan registradas a nombre de la hermandad conquistadora)*
-* **Economía de Guerra:**
-  * **104 Minas:** Obtén **Monedas de guerra** (máx. 100) para acelerar tus capturas o reforzar defensas.
-  * **16 Aserraderos:** Recolecta **Madera** (máx. 500) para donar **+1% de dominación semanal** a tu facción.
-
-### Dinámica Social y Progresión
-* **Combate Activo:** Incluye un frente destacado diario (con doble puntuación y monedas), radar de actividad reciente, alertas de *"Llamada a las armas"* y líderes de frente (**Generales**) visibles directamente en el mapa.
-* **Sistema de Caza y Némesis:** Alcanzar rachas de 10 bajas te marca con una recompensa en el mapa enemigo. Los 5 mejores cazadores semanales obtienen el título de **Némesis**, alertando automáticamente a los rivales cercanos.
-* **Rangos y Clasificación:**
-  * **15 rangos permanentes** (desde *Recluta* hasta *Señor de la Guerra*).
-  * Salón de la Fama y hoja de servicio exportable.
-  * Clasificaciones semanales de jugadores y hermandades (con reinicio automático los miércoles a las `04:00`).
-
-### Interfaz y Campos de Batalla
-* **Interfaz Temática:** Diseño en dorado y carmesí integrado en el mapa del mundo y minimapa, HUD de captura en tiempo real, guía interactiva de 10 páginas y panel de configuración completo.
-* **Temporizadores de Campos de Batalla:** Barras de tiempo en un marco dorado para *Cuenca de Arathi (AB), Valle de Alterac (AV), Garganta Grito de Guerra (WSG), Ojo de la Tormenta (EotS), Isla de la Conquista* y *Conquista del Invierno*.
+**Raider Points** es un addon para *World of Warcraft: Wrath of the Lich King (3.3.5a)* diseñado para evaluar, puntuar y clasificar automáticamente el rendimiento de los jugadores en bandas (raids). Utiliza un sistema de reglas fijas e idénticas para todos los usuarios y comparte los datos mediante sincronización P2P descentralizada, sin necesidad de administradores ni servidores externos.
 
 ---
 
-## Instalación
+## ✨ Características Principales
 
-1. Descarga la última versión del repositorio (o haz clic en **Code > Download ZIP**).
-2. Extrae la carpeta principal dentro de tu directorio de addons de World of Warcraft:
+* **📊 Sistema de Puntuación Automático (RP):** Calcula puntos por derrotar jefes, tiempo activo en banda y aplica penalizaciones justas por muertes y wipes.
+* **🎖️ Sistema de 7 Rangos:** Progresa desde *Bronce* hasta *Gran Maestro* a medida que acumulas Raider Points.
+* **🧠 Detector Inteligente de Encuentros (9 Bandas):**
+  * Soporta las 9 bandas de WotLK (*Naxxramas, El Sagrario Obsidiana, El Ojo de la Eternidad, La Cámara de Archavon, Guarida de Onyxia, Ulduar, Prueba del Cruzado, Ciudadela de la Corona de Hielo y El Sagrario Rubí*).
+  * Reconoce encuentros especiales sin muerte tradicional: jefes que se rinden (*Hodir, Thorim, Freya, Mimiron, Algalon*), encuentros de sanación (*Valithria Dreamwalker*) y batallas de facción/crossfaction (*Batalla de Naves en ICC* y *Campeones de Facción en PdC*).
+  * **Aprendizaje automático de gritos:** Si juegas en un servidor privado con traducciones personalizadas en los gritos de victoria, el addon los detecta y aprende automáticamente.
+* **🌐 Sincronización P2P Descentralizada:**
+  * Intercambia puntuaciones y progreso automáticamente con tu **Grupo/Banda** y **Hermandad** mediante canales ocultos del juego (`SendAddonMessage`).
+  * Incluye un canal global silencioso (`RaiderPoints`) completamente oculto del chat para descubrir y almacenar en caché (por 60 días) el progreso de otros jugadores del servidor.
+* **🔍 Integración en Tooltips:** Al pasar el cursor sobre cualquier jugador (aliado o de la facción contraria en servidores *crossfaction*), muestra su puntuación con el color de su rango, su mejor avance en bandas y el total de jefes derrotados.
+* **🗓️ Control Estricto de IDs de Banda:** Cruza los bloqueos del juego con los registros del addon para evitar puntuaciones duplicadas en un mismo ID y mostrar exactamente qué jefes ya han sido eliminados en cada save activo.
+* **🖥️ Interfaz Gráfica Completa (5 Pestañas):** Perfil, Progreso detallado por jefe/dificultad, Ranking global/hermandad/banda con exportación a texto (ideal para Discord), Historial de movimientos y Opciones.
+
+---
+
+## ⚖️ Reglas de Puntuación y Rangos
+
+La puntuación mínima es `0` RP y las reglas son fijas para garantizar rankings transparentes:
+
+### Ganancia y Pérdida de Puntos
+| Acción | Puntos (RP) | Detalles |
+| :--- | :---: | :--- |
+| **Derrota de Jefe** | `Base × Peso × Dificultad` | **Multiplicadores:** `10N` (x1), `25N` (x1.5), `10H` (x2), `25H` (x3). Solo puntúa 1 vez por modo en cada ID. |
+| **Primera vez (First Kill)** | `+50%` extra | Bonificación única la primera vez que derrotas a un jefe en un modo específico. |
+| **Sartharion + Dragones** | `+25%` por dragón | Bonificación adicional por cada draco que permanezca vivo al derrotar a Sartharion. |
+| **Tiempo en Banda** | `+1 RP` | Por cada **5 minutos** continuos dentro de una banda (en grupo y sin estado AFK). |
+| **Muerte en Encuentro** | `-2 RP` | Por morir durante un combate contra un jefe (ignora *Fingir muerte* y la cinemática de *The Lich King*). |
+| **Wipe de la Banda** | `-5 RP` | Confirmado tras 120 segundos para evitar falsos positivos. |
+
+### Jerarquía de Rangos
+1. 🥉 **Bronce:** `0 RP`
+2. 🥈 **Plata:** `500 RP`
+3. 🥇 **Oro:** `1,500 RP`
+4. 💠 **Platino:** `3,500 RP`
+5. 💎 **Diamante:** `7,000 RP`
+6. 👑 **Maestro:** `12,000 RP`
+7. 🔥 **Gran Maestro:** `20,000 RP`
+
+---
+
+## 📥 Instalación
+
+1. Descarga la última versión del repositorio (botón verde **Code** $\rightarrow$ **Download ZIP**).
+2. Extrae el contenido del archivo comprimido.
+3. Asegúrate de que la carpeta principal se llame exactamente `RaiderPoints` (sin `-main` o `-master` al final) y contenga los archivos `.toc` y `.lua` directamente en su interior.
+4. Copia la carpeta `RaiderPoints` dentro de tu directorio de addons de World of Warcraft:
    ```text
-   World of Warcraft/Interface/AddOns/
+   World of Warcraft/Interface/AddOns/RaiderPoints
    ```
-3. Asegúrate de que el nombre de la carpeta coincida exactamente con el archivo `.toc` principal.
-4. Reinicia el juego o escribe `/reload` en el chat dentro de tu personaje.
+5. Reinicia el juego (o escribe `/reload` si ya estabas conectado) y asegúrate de tenerlo activado en la pantalla de selección de personajes.
 
 ---
 
-## Comandos
+## ⌨️ Comandos Disponibles
 
-Puedes utilizar el comando principal `/campanas` (o los alias `/cdg`, `/capping`, `/ov`) seguido de cualquiera de los siguientes subcomandos:
+Puedes utilizar cualquiera de los siguientes alias en el chat: **`/rp`**, **`/raiderpoints`** o **`/grp`**.
 
 | Comando | Descripción |
 | :--- | :--- |
-| `/campanas mando` | Abre el panel principal de mando y estado de la guerra. |
-| `/campanas lb` | Muestra las tablas de clasificación (Leaderboard) de jugadores y hermandades. |
-| `/campanas guia` | Abre la guía interactiva de 10 páginas del addon. |
-| `/campanas fama` | Muestra el Salón de la Fama histórico. |
-| `/campanas exportar` | Genera una cadena exportable con tu hoja de servicio y estadísticas. |
-| `/campanas estado` | Muestra un resumen rápido del estado del frente actual en el chat. |
-| `/campanas sync` | Fuerza una sincronización de datos con los jugadores cercanos. |
-| `/campanas general` | Postula o gestiona el liderazgo (General) del frente actual. |
-| `/campanas llamada` | Envía una alerta de *Llamada a las armas* en tu zona. |
-| `/campanas mapa` | Alterna los iconos y marcadores de frentes en el mapa del mundo. |
-| `/campanas barras` | Muestra u oculta las barras de temporizadores de campos de batalla. |
-| `/campanas pos` | Desbloquea o bloquea la posición del HUD y las barras en pantalla. |
+| `/rp` | Abre o cierra la ventana principal del addon. |
+| `/rp perfil` | Abre directamente la pestaña de **Perfil**. |
+| `/rp progreso` | Abre directamente la pestaña de **Progreso**. |
+| `/rp ranking` | Abre directamente la pestaña de **Ranking**. |
+| `/rp historial` | Abre directamente la pestaña de **Historial**. |
+| `/rp opciones` | Abre directamente la pestaña de **Opciones**. |
+| `/rp ver <jugador>` | Muestra en el chat los RP, rango y progreso guardado de un jugador específico. |
+| `/rp sync` | Fuerza una sincronización inmediata con tu grupo/banda, hermandad y canal global. |
+| `/rp ids` | Lista en el chat tus IDs de banda activos, tiempo para el reinicio y jefes derrotados. |
+| `/rp gritos` | Muestra los gritos de victoria aprendidos automáticamente en tu servidor. |
+| `/rp estado` | Muestra el estado actual del detector de encuentros y temporizadores de wipe. |
+| `/rp minimapa` | Muestra u oculta el botón alrededor del minimapa. |
+| `/rp debug` | Activa o desactiva los mensajes técnicos de depuración en el chat. |
 
 ---
 
-## Sincronización P2P
-El addon utiliza canales ocultos de comunicación entre clientes (`SendAddonMessage`) para compartir estados de captura, posiciones de Generales, recompensas y tablas de clasificación en tiempo real, sin necesidad de parches ni scripts del lado del servidor.
+## 🤝 Contribuciones y Soporte
+
+¿Encontraste un error en algún encuentro o tienes una sugerencia para mejorar el addon?
+* Abre un **Issue** detallando el problema, el nombre del jefe y el servidor en el que juegas.
+* Los **Pull Requests** son siempre bienvenidos.
