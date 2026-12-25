@@ -32,7 +32,7 @@ local function AlIniciarSesion()
     RequestRaidInfo()
     RP.tipoGrupo = RP:CanalGrupo()
     -- Si ya estás en grupo (p. ej. tras /reload), sincronizar
-    RP:After(6, function() RP:SincronizarGrupo() end)
+    RP:After(3, function() RP:SincronizarGrupo() end)
     -- Sincronización global por el canal oculto
     RP:IniciarCanal()
     -- Sincronizar con la hermandad conectada (un poco después, cuando ya cargó la hermandad)
@@ -40,7 +40,7 @@ local function AlIniciarSesion()
         if not RP.hermandadSincronizada and RP:SincronizarHermandad() then RP.hermandadSincronizada = true end
     end)
     RP:Print(format("v%s cargado. Escribe |cff33bfff/rp|r para abrir.", RP.VERSION))
-    RP:Print("Hecho por |cffffd100Don Arequipa - Líder de Comunidad Wargames|r")
+    RP:Print("Creado por |cffffd100Don Arequipa - Líder de la Comunidad Wargames|r")
 end
 
 eventos:SetScript("OnEvent", function(_, evento, ...)
@@ -92,17 +92,20 @@ end)
 ---------------------------------------------------------------------
 -- Comandos
 ---------------------------------------------------------------------
-local PESTANAS = {perfil = 1, progreso = 2, ranking = 3, historial = 4, opciones = 5}
+local PESTANAS = {perfil = 1, progreso = 2, mazmorras = 3, dp = 3, ranking = 4, historial = 5, opciones = 6, medallas = 7, cuenta = 8, personajes = 8}
 
 local function Ayuda()
     RP:Print("Comandos:")
     DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp|r - abrir/cerrar la ventana")
-    DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp perfil|r · |cff33bfffprogreso|r · |cff33bfffranking|r · |cff33bfffhistorial|r · |cff33bfffopciones|r")
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp perfil|r · |cff33bfffprogreso|r · |cff33bfffmazmorras|r · |cff33bfffranking|r · |cff33bfffhistorial|r · |cff33bfffmedallas|r · |cff33bfffcuenta|r · |cff33bfffopciones|r")
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp boveda|r - estado de la protección de tus datos")
     DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp ver <jugador>|r - muestra los puntos guardados de un jugador")
     DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp sync|r - sincronizar con tu grupo/banda , tu hermandad y el canal global")
     DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp ids|r - tus IDs de banda activos y los jefes derrotados en cada uno")
     DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp gritos|r - gritos de derrota aprendidos en tu servidor")
     DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp estado|r - estado del detector de jefes")
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp recuperar|r - pide a tus compañeros los jefes y mazmorras que tu addon no registró")
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp guardar|r - guarda ya tu progreso (recarga) · |cff33bfff/rp guardar auto|r - aviso tras cada jefe")
     DEFAULT_CHAT_FRAME:AddMessage("  |cff33bfff/rp minimapa|r · |cff33bfff/rp debug|r")
 end
 
@@ -167,9 +170,24 @@ SlashCmdList["RAIDERPOINTS"] = function(msg)
         local pendientes = 0
         for _ in pairs(RP.wipesPendientes) do pendientes = pendientes + 1 end
         RP:Print(format("Wipes pendientes de confirmar: %d", pendientes))
+    elseif cmd == "recuperar" then
+        RP:PedirRecuperacion(true)
+    elseif cmd == "guardar" then
+        if resto:lower() == "auto" then
+            RP.db.config.ofrecerGuardar = not RP.db.config.ofrecerGuardar
+            RP:Print("Ofrecer guardar tras cada jefe: " .. (RP.db.config.ofrecerGuardar and "activado." or "desactivado."))
+        elseif InCombatLockdown() then
+            RP:Print("No se puede guardar en combate.")
+        else
+            ReloadUI()
+        end
+    elseif cmd == "boveda" or cmd == "bóveda" then
+        local ok, rota = RP:ComprobarBoveda()
+        RP:Print(RP:TextoBoveda())
+        RP:Print(ok and "|cff4de673Comprobación: todo cuadra.|r" or ("|cffff5959Comprobación: no cuadra|r" .. (rota and (" (entrada " .. rota .. ")") or "")))
     elseif cmd == "minimapa" then
         RP.db.config.minimapa = not RP.db.config.minimapa
-        if RP.db.config.minimapa then RP.botonMinimapa:Show() else RP.botonMinimapa:Hide() end
+        RP:VerMinimapa()
     elseif cmd == "debug" then
         RP.db.config.debug = not RP.db.config.debug
         RP:Print("Depuración " .. (RP.db.config.debug and "activada." or "desactivada."))

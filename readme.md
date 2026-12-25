@@ -88,7 +88,7 @@ Puntúa tu trayectoria en bandas (RP) y mazmorras (DP) con reglas iguales para t
 
 ## Instalación
 
-1. Descarga el archivo cuando esté disponible y descomprímelo.
+1. Descarga el ZIP de la [última versión](https://github.com/kiljaiden/RaiderPoints/releases/latest) y descomprímelo.
 2. Copia la carpeta en `World of Warcraft/Interface/AddOns`:
    - `RaiderPoints`
 3. Reinicia el juego y activa el addon en la pantalla de personajes.

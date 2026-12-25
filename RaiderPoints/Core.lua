@@ -32,6 +32,7 @@ RP.DB_DEFECTO = {
         syncHermandad = true,   -- compartir tus puntos con la hermandad conectada
         syncGlobal = true,      -- compartir tus puntos por el canal oculto "RaiderPoints"
         debug = false,
+        ofrecerGuardar = true,  -- 3.2: ofrecer guardar (recargar) tras cada jefe, fuera de combate
     },
     cache = {},             -- [nombre] = {p, c, k, prog, t} datos recibidos de otros jugadores
     instancias = {},        -- [claveBanda] = nombre localizado de la instancia
@@ -46,6 +47,7 @@ RP.CHAR_DEFECTO = {
     progreso = {},          -- [jefeId][modo] = {k = kills, f = primera, u = última, m = mejor tiempo}
     wipesJefe = {},         -- [jefeId] = wipes
     premiado = {},          -- [jefeId|modo] = caducidad (time) del ID en el que ya puntuó
+    pendiente = {},         -- 3.2: [jefeId|modo] = modo; kills a la espera del bloqueo real (antes solo en memoria)
     historial = {},         -- {t, p, tipo, texto}
 }
 
@@ -139,24 +141,18 @@ function RP:IniciarBD()
     RP:AplicarDefectos(RaiderPointsCharDB, RP.CHAR_DEFECTO)
     RP.db = RaiderPointsDB
     RP.char = RaiderPointsCharDB
+    RP.pendienteBloqueo = RP.char.pendiente   -- 3.2: sobrevive a /reload y a un cierre del juego
 
     local ahora = time()
     local limite = ahora - 60 * 86400
     for nombre, d in pairs(RP.db.cache) do
         if type(d) ~= "table" or (d.t or 0) < limite then RP.db.cache[nombre] = nil end
     end
+    RP.char.testigos = nil                    -- hasta la 6.0; ahora es RP.char.registro (Recuperar.lua)
+    RP:LimpiarRegistro(RP.char)
     for clave, caduca in pairs(RP.char.premiado) do
         if type(caduca) ~= "number" or caduca <= ahora then RP.char.premiado[clave] = nil end
     end
-end
-
-function RP:BorrarDatos()
-    RaiderPointsCharDB = RP:Copiar(RP.CHAR_DEFECTO)
-    RP.char = RaiderPointsCharDB
-    RP.sesion = nil
-    RP:Print("Tus datos de RaiderPoints han sido borrados.")
-    RP:DifundirEstado(true)
-    RP:RefrescarUI()
 end
 
 ---------------------------------------------------------------------

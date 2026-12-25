@@ -1,9 +1,12 @@
 ## Interface: 30300
 ## Title: Raider Points
-## Notes: Puntuación automática para raiders de WotLK 3.3.5: puntos por jefes, tiempo en banda y penalizaciones por errores. Progreso de bandas, ranking, historial y sincronización.
-## Author: Don Arequipa - Líder de Comunidad Wargames
-## Version: 3.1.1
-## X-Dedicatoria: Hecho por Don Arequipa - Líder de Comunidad Wargames
+## Notes: RaiderPoints (bandas) y DungeonPoints (mazmorras) para WotLK 3.3.5: puntos automáticos por jefes, progreso, ranking, historial y sincronización firmada. Tus datos están protegidos por la bóveda.
+## Author: Don Arequipa - Líder de la Comunidad Wargames
+## Version: 6.5.0
+## X-Icon: Interface\AddOns\RaiderPoints\Media\Emblema
+## X-Dedicatoria: Creado por Don Arequipa - Líder de la Comunidad Wargames
+## X-License: Todos los derechos reservados (ver LICENCIA.txt)
+## OptionalDeps: RaidPoints
 ## SavedVariables: RaiderPointsDB
 ## SavedVariablesPerCharacter: RaiderPointsCharDB
 
@@ -12,5 +15,19 @@ Core.lua
 Tracker.lua
 Sync.lua
 Canal.lua
-UI.lua
+Mazmorras\Datos.lua
+Mazmorras\Motor.lua
+Recuperar.lua
+Cuenta.lua
+Cuentas.lua
+Boveda.lua
+Letra.lua
+UI\Kit.lua
+UI\Inicio.lua
+UI\Personajes.lua
+UI\Contenido.lua
+UI\Ranking.lua
+UI\Registro.lua
+UI\Avisos.lua
+UI\Ventana.lua
 RaiderPoints.lua

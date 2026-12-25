@@ -5,7 +5,7 @@
 RaiderPoints = RaiderPoints or {}
 local RP = RaiderPoints
 
-RP.VERSION = "3.1.1"
+RP.VERSION = "6.5.0"
 RP.PREFIJO = "RaiderPts"   -- prefijo de mensajes de addon (máx. 16 caracteres)
 RP.PROTOCOLO = "1"
 
@@ -38,14 +38,32 @@ RP.REGLAS = {
 ---------------------------------------------------------------------
 -- Rangos
 ---------------------------------------------------------------------
+-- 3.2: rangos de iniciación (Madera, Piedra, Hierro) antes de Bronce y rangos de élite
+-- (Héroe, Dragón, Leyenda) después de Gran Maestro. Los 7 de siempre no cambian de nombre ni de color;
+-- toda la escalera pide más puntos (decisión del usuario).
+
+-- 3.2: insignias de los 10 primeros del ranking mundial (todos los jugadores conocidos)
+RP.TOP_MUNDIAL = 10
+RP.COLOR_TOP = {
+    [1] = {1.00, 0.82, 0.00},   -- oro
+    [2] = {0.80, 0.82, 0.88},   -- plata
+    [3] = {0.85, 0.52, 0.25},   -- bronce
+    otros = {0.25, 0.75, 1.00},
+}
 RP.RANGOS = {
-    {nombre = "Bronce",       min = 0,     color = {0.80, 0.50, 0.20}},
-    {nombre = "Plata",        min = 500,   color = {0.75, 0.75, 0.75}},
-    {nombre = "Oro",          min = 1500,  color = {1.00, 0.82, 0.00}},
-    {nombre = "Platino",      min = 3500,  color = {0.55, 0.95, 0.90}},
-    {nombre = "Diamante",     min = 7000,  color = {0.20, 0.70, 1.00}},
-    {nombre = "Maestro",      min = 12000, color = {0.70, 0.30, 1.00}},
-    {nombre = "Gran Maestro", min = 20000, color = {1.00, 0.25, 0.20}},
+    {nombre = "Madera",       min = 0,     color = {0.62, 0.42, 0.24}},
+    {nombre = "Piedra",       min = 250,   color = {0.58, 0.58, 0.55}},
+    {nombre = "Hierro",       min = 600,   color = {0.52, 0.60, 0.70}},
+    {nombre = "Bronce",       min = 1000,  color = {0.80, 0.50, 0.20}},
+    {nombre = "Plata",        min = 2000,  color = {0.75, 0.75, 0.75}},
+    {nombre = "Oro",          min = 3500,  color = {1.00, 0.82, 0.00}},
+    {nombre = "Platino",      min = 6000,  color = {0.55, 0.95, 0.90}},
+    {nombre = "Diamante",     min = 10000, color = {0.20, 0.70, 1.00}},
+    {nombre = "Maestro",      min = 15000, color = {0.70, 0.30, 1.00}},
+    {nombre = "Gran Maestro", min = 22000, color = {1.00, 0.25, 0.20}},
+    {nombre = "Héroe",        min = 30000, color = {0.20, 0.95, 0.70}},
+    {nombre = "Dragón",       min = 40000, color = {1.00, 0.50, 0.10}},
+    {nombre = "Leyenda",      min = 55000, color = {1.00, 0.92, 0.55}},
 }
 
 ---------------------------------------------------------------------
@@ -66,15 +84,15 @@ local NH = {"10N", "25N", "10H", "25H"}
 RP.BANDAS = {
     {clave = "naxx", inst = {"Naxxramas"}, nombre = "Naxxramas", corto = "Naxx", orden = 1, base = 10, modos = N, jefes = {
         {clave = "anubrekhan",  nombre = "Anub'Rekhan",            ids = {15956}},
-        {clave = "faerlina",    nombre = "Grand Widow Faerlina",   ids = {15953}},
+        {clave = "faerlina",    nombre = "Gran Viuda Faerlina",   ids = {15953}},
         {clave = "maexxna",     nombre = "Maexxna",                ids = {15952}},
-        {clave = "noth",        nombre = "Noth the Plaguebringer", ids = {15954}},
-        {clave = "heigan",      nombre = "Heigan the Unclean",     ids = {15936}},
+        {clave = "noth",        nombre = "Noth el Pesteador", ids = {15954}},
+        {clave = "heigan",      nombre = "Heigan el Impuro",     ids = {15936}},
         {clave = "loatheb",     nombre = "Loatheb",                ids = {16011}},
         {clave = "razuvious",   nombre = "Instructor Razuvious",   ids = {16061}},
-        {clave = "gothik",      nombre = "Gothik the Harvester",   ids = {16060}},
+        {clave = "gothik",      nombre = "Gothik el Cosechador",   ids = {16060}},
         {clave = "jinetes",     nombre = "Los Cuatro Jinetes",     ids = {16064, 16065, 30549, 16063}, tipo = "todos"},
-        {clave = "patchwerk",   nombre = "Patchwerk",              ids = {16028}},
+        {clave = "patchwerk",   nombre = "Remendejo",              ids = {16028}},
         {clave = "grobbulus",   nombre = "Grobbulus",              ids = {15931}},
         {clave = "gluth",       nombre = "Gluth",                  ids = {15932}},
         {clave = "thaddius",    nombre = "Thaddius",               ids = {15928}, extra = {15929, 15930}},
@@ -88,19 +106,19 @@ RP.BANDAS = {
         {clave = "malygos", nombre = "Malygos", ids = {28859}, peso = 1.5},
     }},
     {clave = "voa", inst = {"Vault of Archavon", "La Cámara de Archavon", "Cámara de Archavon"}, nombre = "La Cámara de Archavon", corto = "CdA", orden = 4, base = 8, modos = N, jefes = {
-        {clave = "archavon", nombre = "Archavon the Stone Watcher",   ids = {31125}},
-        {clave = "emalon",   nombre = "Emalon the Storm Watcher",     ids = {33993}},
-        {clave = "koralon",  nombre = "Koralon the Flame Watcher",    ids = {35013}},
-        {clave = "toravon",  nombre = "Toravon the Ice Watcher",      ids = {38433}},
+        {clave = "archavon", nombre = "Archavon el Vigía de Piedra",   ids = {31125}},
+        {clave = "emalon",   nombre = "Emalon el Vigía de la Tormenta",     ids = {33993}},
+        {clave = "koralon",  nombre = "Koralon el Vigía de las Llamas",    ids = {35013}},
+        {clave = "toravon",  nombre = "Toravon el Vigía de Hielo",      ids = {38433}},
     }},
     {clave = "ony", inst = {"Onyxia's Lair", "Guarida de Onyxia"}, nombre = "Guarida de Onyxia", corto = "Ony", orden = 5, base = 12, modos = N, jefes = {
         {clave = "onyxia", nombre = "Onyxia", ids = {10184}, peso = 1.5},
     }},
     {clave = "uld", inst = {"Ulduar"}, nombre = "Ulduar", corto = "Uld", orden = 6, base = 20, modos = N, jefes = {
-        {clave = "leviathan",  nombre = "Flame Leviathan",          ids = {33113}},
-        {clave = "ignis",      nombre = "Ignis the Furnace Master", ids = {33118}},
-        {clave = "razorscale", nombre = "Razorscale",               ids = {33186}},
-        {clave = "xt002",      nombre = "XT-002 Deconstructor",     ids = {33293}},
+        {clave = "leviathan",  nombre = "Leviatán de llamas",          ids = {33113}},
+        {clave = "ignis",      nombre = "Ignis el Maestro de la Caldera", ids = {33118}},
+        {clave = "razorscale", nombre = "Tajoescama",               ids = {33186}},
+        {clave = "xt002",      nombre = "Desarmador XT-002",     ids = {33293}},
         {clave = "asamblea",   nombre = "Asamblea de Hierro",       ids = {32867, 32927, 32857}, tipo = "todos"},
         {clave = "kologarn",   nombre = "Kologarn",                 ids = {32930}},
         {clave = "auriaya",    nombre = "Auriaya",                  ids = {33515}},
@@ -114,12 +132,12 @@ RP.BANDAS = {
             gritos = {"slight miscalculation", "error de c\195\161lculo"}},
         {clave = "vezax",      nombre = "General Vezax",            ids = {33271}},
         {clave = "yogg",       nombre = "Yogg-Saron",               ids = {33288}, extra = {33134, 33890}, peso = 2},
-        {clave = "algalon",    nombre = "Algalon the Observer",     ids = {32871}, tipo = "rendicion", peso = 2,
+        {clave = "algalon",    nombre = "Algalon el Observador",     ids = {32871}, tipo = "rendicion", peso = 2,
             gritos = {"worlds bathed in the Makers", "he visto mundos", "llamas de los creadores"}},
     }},
     {clave = "toc", inst = {"Trial of the Crusader", "Trial of the Grand Crusader", "Prueba del Cruzado", "Prueba del Gran Cruzado"}, nombre = "Prueba del Cruzado", corto = "PdC", orden = 7, base = 25, modos = NH, jefes = {
         {clave = "bestias",   nombre = "Bestias de Rasganorte", ids = {34797}, extra = {34796, 35144, 34799}},
-        {clave = "jaraxxus",  nombre = "Lord Jaraxxus",         ids = {34780}},
+        {clave = "jaraxxus",  nombre = "Lord Jaraxxus",         ids = {34780}, ref = {160, 160}},
         {clave = "campeones", nombre = "Campeones de facción",  tipo = "cantidad", cantidad = {[10] = 6, [25] = 10},
             ids = {34441, 34444, 34445, 34447, 34448, 34449, 34450, 34451, 34453, 34454, 34455, 34456, 34458, 34459,
                    34460, 34461, 34463, 34465, 34466, 34467, 34468, 34469, 34470, 34471, 34472, 34473, 34474, 34475},
@@ -127,12 +145,12 @@ RP.BANDAS = {
                       "GLORY TO THE ALLIANCE", "That was just a taste of what the future brings",
                       "GLORIA A LA ALIANZA", "GLORIA PARA LA ALIANZA", "Eso solo ha sido una muestra de lo que depara",
                       "Eso es s\195\179lo una probada de lo que traer\195\161"}},
-        {clave = "gemelas",   nombre = "Gemelas Val'kyr",       ids = {34497, 34496}},
-        {clave = "anubarak",  nombre = "Anub'arak",             ids = {34564}, peso = 2},
+        {clave = "gemelas",   nombre = "Gemelas Val'kyr",       ids = {34497, 34496}, ref = {148, 148}},
+        {clave = "anubarak",  nombre = "Anub'arak",             ids = {34564}, peso = 2, ref = {331, 331}},
     }},
     {clave = "icc", inst = {"Icecrown Citadel", "Ciudadela de la Corona de Hielo"}, nombre = "Ciudadela de la Corona de Hielo", corto = "ICC", orden = 8, base = 30, modos = NH, jefes = {
-        {clave = "marrowgar",    nombre = "Lord Marrowgar",           ids = {36612}},
-        {clave = "deathwhisper", nombre = "Lady Deathwhisper",        ids = {36855}},
+        {clave = "marrowgar",    nombre = "Lord Tuétano",           ids = {36612}, ref = {107, 135}},
+        {clave = "deathwhisper", nombre = "Lady Susurramuerte",        ids = {36855}, ref = {114, 181}},
         -- alianza/horda = nave ENEMIGA cuando la banda es de ese bando. En servidores crossfaction el bando lo
         -- decide la banda, no tu personaje: el tracker mira que nave (o que comandante) es atacable.
         -- comandantes: 36939 = Alto Señor Supremo Saurfang (enemigo de una banda Alianza), 36948 = Muradin (enemigo de la Horda)
@@ -142,22 +160,22 @@ RP.BANDAS = {
             gritos = {"Onward, brothers and sisters", "The Alliance falter", "Don't say I didn't warn ya",
                       "Adelante, hermanos", "hermanos y hermanas", "La Alianza retrocede", "Alianza flaquea",
                       "Alianza titubea", "no lo avis\195\169, sinverg\195\188enzas", "que no les avis\195\169"}},
-        {clave = "saurfang",     nombre = "Deathbringer Saurfang",    ids = {37813}},
-        {clave = "festergut",    nombre = "Festergut",                ids = {36626}},
-        {clave = "rotface",      nombre = "Rotface",                  ids = {36627}},
-        {clave = "putricide",    nombre = "Professor Putricide",      ids = {36678}},
-        {clave = "principes",    nombre = "Consejo de Príncipes de Sangre", ids = {37970, 37972, 37973}},
-        {clave = "lanathel",     nombre = "Blood-Queen Lana'thel",    ids = {37955}},
-        {clave = "valithria",    nombre = "Valithria Dreamwalker",    ids = {36789}, tipo = "sanar",
+        {clave = "saurfang",     nombre = "Libramorte Colmillosauro",    ids = {37813}, ref = {123, 146}},
+        {clave = "festergut",    nombre = "Panzachancro",                ids = {36626}, ref = {153, 211}},
+        {clave = "rotface",      nombre = "Carapútrea",                  ids = {36627}, ref = {148, 172}},
+        {clave = "putricide",    nombre = "Profesor Putricidio",      ids = {36678}, ref = {235, 304}},
+        {clave = "principes",    nombre = "Consejo de Príncipes de Sangre", ids = {37970, 37972, 37973}, ref = {127, 163}},
+        {clave = "lanathel",     nombre = "Reina de Sangre Lana'thel",    ids = {37955}, ref = {219, 274}},
+        {clave = "valithria",    nombre = "Valithria Caminasueños",    ids = {36789}, tipo = "sanar",
             gritos = {"I AM RENEWED", "renovada", "renovado"}},
-        {clave = "sindragosa",   nombre = "Sindragosa",               ids = {36853}},
-        {clave = "lichking",     nombre = "The Lich King",            ids = {36597}, peso = 2.5, ignorarMuertesBajo = 0.11},
+        {clave = "sindragosa",   nombre = "Sindragosa",               ids = {36853}, ref = {251, 333}},
+        {clave = "lichking",     nombre = "El Rey Exánime",            ids = {36597}, peso = 2.5, ignorarMuertesBajo = 0.11, ref = {633, 706}},
     }},
     {clave = "rs", inst = {"The Ruby Sanctum", "El Sagrario Rubí", "Sagrario Rubí"}, nombre = "El Sagrario Rubí", corto = "SR", orden = 9, base = 30, modos = NH, jefes = {
-        {clave = "baltharus",  nombre = "Baltharus the Warborn", ids = {39751}, peso = 0.5},
-        {clave = "saviana",    nombre = "Saviana Ragefire",      ids = {39747}, peso = 0.5},
-        {clave = "zarithrian", nombre = "General Zarithrian",    ids = {39746}, peso = 0.5},
-        {clave = "halion",     nombre = "Halion",                ids = {39863, 40142}, peso = 2.5},
+        {clave = "baltharus",  nombre = "Baltharus el Batallante", ids = {39751}, peso = 0.5, ref = {73, 79}},
+        {clave = "saviana",    nombre = "Saviana Furia Ardiente",      ids = {39747}, peso = 0.5, ref = {57, 104}},
+        {clave = "zarithrian", nombre = "General Zarithrian",    ids = {39746}, peso = 0.5, ref = {86, 93}},
+        {clave = "halion",     nombre = "Halion",                ids = {39863, 40142}, peso = 2.5, ref = {580, 580}},
     }},
 }
 

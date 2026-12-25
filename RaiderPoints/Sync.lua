@@ -1,7 +1,6 @@
 -- RaiderPoints - Sync.lua
 -- Sincronización entre jugadores (sin administradores): cada jugador guarda sus propios datos
--- y los comparte al unirse a un grupo/banda, al cambiar su puntuación, con la hermandad
--- al conectarse, y cuando otro jugador lo consulta desde el tooltip.
+-- y los de su cuenta, y los comparte solos. Cuándo y por dónde se envía está en Cuenta.lua.
 
 RaiderPoints = RaiderPoints or {}
 local RP = RaiderPoints
@@ -17,6 +16,7 @@ function RP:Enviar(msg, canal, destino)
 end
 
 function RP:CanalGrupo()
+    if select(2, IsInInstance()) == "pvp" then return "BATTLEGROUND" end
     if GetNumRaidMembers() > 0 then return "RAID" end
     if GetNumPartyMembers() > 0 then return "PARTY" end
     return nil
@@ -29,73 +29,11 @@ function RP:MensajeEstado()
         RP.char.stats.kills or 0, RP:ResumenProgreso())
 end
 
--- Difunde tu estado al grupo y a la hermandad (agrupado para no saturar los canales).
-function RP:DifundirEstado(inmediato)
-    if RP:CanalGrupo() then
-        RP:Agrupar("estado", inmediato and 1 or 10, function()
-            local canal = RP:CanalGrupo()
-            if canal then RP:Enviar(RP:MensajeEstado(), canal) end
-        end)
-    end
-    RP:DifundirHermandad(inmediato)
-    if RP.DifundirCanal then RP:DifundirCanal(inmediato) end
-end
-
 ---------------------------------------------------------------------
 -- Hermandad: cada jugador comparte su estado con toda la hermandad conectada
 ---------------------------------------------------------------------
 function RP:SyncHermandadActiva()
     return RP.db and RP.db.config.syncHermandad and IsInGuild()
-end
-
--- Los cambios de puntos se envían a la hermandad como mucho una vez cada 2 minutos.
-function RP:DifundirHermandad(inmediato)
-    if not RP:SyncHermandadActiva() then return end
-    RP:Agrupar("estadoHermandad", inmediato and 2 or 120, function()
-        if RP:SyncHermandadActiva() then RP:Enviar(RP:MensajeEstado(), "GUILD") end
-    end)
-end
-
--- Al conectarte: anuncias tu estado y pides el de los demás (responden por susurro).
-function RP:SincronizarHermandad()
-    if not RP:SyncHermandadActiva() then return false end
-    RP:Enviar("G~" .. RP.PROTOCOLO, "GUILD")
-    RP:DifundirHermandad(true)
-    return true
-end
-
--- Botón / comando de sincronizar: grupo y hermandad. Avisa en el chat de con quién.
-function RP:SincronizarTodo()
-    local destinos = {}
-    if RP:CanalGrupo() then
-        RP:SincronizarGrupo()
-        destinos[#destinos + 1] = "tu grupo"
-    end
-    if RP:SincronizarHermandad() then
-        destinos[#destinos + 1] = "tu hermandad"
-    end
-    if RP:CanalGlobalActivo() then
-        if GetChannelName(RP.CANAL) > 0 then
-            RP:DifundirCanal(true)
-        else
-            RP:UnirseCanal()   -- al entrar ya anuncia tu estado
-        end
-        destinos[#destinos + 1] = "el canal global"
-    end
-    if IsInGuild() then GuildRoster() end
-    if #destinos > 0 then
-        RP:Print("Sincronizando con " .. table.concat(destinos, ", ") .. "...")
-    else
-        RP:Print("No estás en un grupo y la sincronización con la hermandad y la global están desactivadas (/rp opciones).")
-    end
-end
-
--- Al unirse a un grupo: saluda (los demás responden con su estado) y comparte el tuyo.
-function RP:SincronizarGrupo()
-    local canal = RP:CanalGrupo()
-    if not canal then return end
-    RP:Enviar("H~" .. RP.PROTOCOLO, canal)
-    RP:DifundirEstado(true)
 end
 
 function RP:EnviarKill(jefe, modo)
@@ -106,29 +44,28 @@ end
 ---------------------------------------------------------------------
 -- Recepción
 ---------------------------------------------------------------------
-local ultimaRespuesta = {}
-
+-- Nunca se responde por susurro: se contesta por la misma ruta, y así se enteran todos los que tienen el addon.
 function RP:MensajeAddon(prefijo, msg, canal, remitente)
     if prefijo ~= RP.PREFIJO or not msg or not remitente then return end
     if remitente == UnitName("player") then return end
-    local tipo, a, b, c, d, e = strsplit("~", msg)
+    local tipo, a, b, c, d, e, f, g, h = strsplit("~", msg)
+    local ruta = RP:RutaDe(canal)
 
     if tipo == "S" then
-        RP:RecibirEstado(remitente, b, c, d, e)
-    elseif tipo == "H" or tipo == "R" or tipo == "G" then
-        -- G = saludo a la hermandad: solo se responde si tenemos la sincronización activada
-        if tipo == "G" and not RP:SyncHermandadActiva() then return end
-        -- Responder con nuestro estado por susurro (una vez cada 30 s por jugador)
-        local t = ultimaRespuesta[remitente]
-        if t and GetTime() - t < 30 then return end
-        ultimaRespuesta[remitente] = GetTime()
-        -- En la hermandad responden muchos a la vez: repartimos las respuestas en 10 s
-        local espera = (tipo == "G") and (1 + math.random() * 9) or (0.5 + math.random() * 2.5)
-        RP:After(espera, function()
-            RP:Enviar(RP:MensajeEstado(), "WHISPER", remitente)
-        end)
+        RP:RecibirEstado(remitente, b, c, d, e, f, g, h)
+    elseif tipo == "A" then
+        RP:RecibirFichas(b, c, ruta)
+    elseif tipo == "N" then
+        RP:RecibirConocidos(remitente, b, ruta)
+    elseif tipo == "H" or tipo == "G" then
+        -- saludo de las versiones anteriores a la 6.2
+        if ruta then RP:Presentarse(ruta, false, true) end
     elseif tipo == "K" then
         RP:RecibirKill(remitente, a, b)
+    elseif tipo == "Q2" then
+        if ruta then RP:ResponderRecuperacion(remitente, b == "1", c, ruta) end
+    elseif tipo == "J2" then
+        RP:RecibirRecuperado(remitente, b, c)
     end
 end
 
@@ -141,6 +78,7 @@ function RP:RecibirEstado(nombre, puntos, clase, kills, prog)
     c.k = tonumber(kills) or c.k
     c.prog = prog or ""
     c.t = time()
+    c.de = nil               -- lo dice él mismo, ya no es un dato pasado por otro
     RP.db.cache[nombre] = c
 
     -- Si estamos viendo el tooltip de ese jugador, lo refrescamos
@@ -157,7 +95,11 @@ function RP:CambioGrupo()
     local tipoGrupo = RP:CanalGrupo()
     if tipoGrupo and tipoGrupo ~= RP.tipoGrupo then
         -- Te uniste a un grupo o el grupo pasó a banda: sincronizar
-        RP:After(3, function() RP:SincronizarGrupo() end)
+        RP:After(1, function() RP:SincronizarGrupo() end)
+        RP:After(10, function() RP:PedirRecuperacion() end)
+    elseif RP.tipoGrupo and not tipoGrupo then
+        -- al dejar el grupo: por si tu addon se perdió algún jefe de la salida
+        RP:After(660, function() RP:PedirRecuperacion() end)
     end
     RP.tipoGrupo = tipoGrupo
     RP:RefrescarUI()
@@ -184,7 +126,6 @@ end
 ---------------------------------------------------------------------
 -- Tooltip de jugadores (dentro o fuera de banda)
 ---------------------------------------------------------------------
-local pedidos = {}
 
 function RP:TooltipUnidad(tt)
     if not RP.db or not RP.db.config.tooltip then return end
@@ -199,21 +140,14 @@ function RP:TooltipUnidad(tt)
     else
         local c = RP.db.cache[nombre]
         if c then puntos, prog, kills, edad = c.p, c.prog, c.k, time() - (c.t or 0) end
-        -- Pedir datos frescos si no hay o tienen más de 10 minutos
-        -- (3.1.1) servidor crossfaction: se puede susurrar a la otra faccion, asi que se pide a todos
-        if (not c or edad > 600) and UnitIsConnected(unidad) then
-            local t = pedidos[nombre]
-            if not t or GetTime() - t > 120 then
-                pedidos[nombre] = GetTime()
-                RP:Enviar("R~" .. RP.PROTOCOLO, "WHISPER", nombre)
-            end
-        end
     end
     if not puntos then return end
 
     -- Formato: RP:520 (Plata), con el color del rango
     local _, rango = RP:Rango(puntos)
     tt:AddLine(format("%sRP:%d (%s)|r", RP:ColorHex(rango.color), puntos, rango.nombre))
+    local top = RP:PuestoMundial(nombre)
+    if top then tt:AddLine("Insignia " .. RP:TextoInsignia(top) .. " |cffaaaaaadel ranking mundial|r") end
     local textoProg = RP:TextoProgreso(prog, 2)
     if textoProg then tt:AddLine(textoProg, 0.85, 0.85, 0.85) end
     if kills then
@@ -228,7 +162,8 @@ end
 -- Ranking
 ---------------------------------------------------------------------
 -- filtro: "banda" | "hermandad" | "todos"
-function RP:DatosRanking(filtro, soloConectados, busqueda)
+-- porDP = true: ordena por DungeonPoints en lugar de RaiderPoints
+function RP:DatosRanking(filtro, soloConectados, busqueda, porDP)
     local yo = UnitName("player")
     local _, miClase = UnitClass("player")
     local filas, vistos = {}, {}
@@ -244,7 +179,10 @@ function RP:DatosRanking(filtro, soloConectados, busqueda)
             if c then p, prog, k = c.p, c.prog, c.k; clase = clase or c.c end
         end
         if soloConectados and not online then return end
-        filas[#filas + 1] = {nombre = nombre, clase = clase, online = online, p = p, prog = prog, k = k}
+        local dp
+        if nombre == yo then dp = RP.char.dp or 0 else local c = RP.db.cache[nombre]; dp = c and c.dp end
+        filas[#filas + 1] = {nombre = nombre, clase = clase, online = online, p = p, prog = prog, k = k,
+            dp = dp, v = RP.VerificacionDe and RP:VerificacionDe(nombre)}
     end
 
     if filtro == "banda" then
@@ -275,8 +213,9 @@ function RP:DatosRanking(filtro, soloConectados, busqueda)
         end
     end
 
+    local campo = porDP and "dp" or "p"
     table.sort(filas, function(a, b)
-        local pa, pb = a.p or -1, b.p or -1
+        local pa, pb = a[campo] or -1, b[campo] or -1
         if pa ~= pb then return pa > pb end
         return a.nombre < b.nombre
     end)
@@ -299,9 +238,54 @@ function RP:TextoExportar(filas, titulo)
         if f.p then
             local _, rango = RP:Rango(f.p)
             local prog = RP:TextoProgreso(f.prog, 1)
-            lineas[#lineas + 1] = format("%d. %s - %d pts (%s)%s", f.pos, f.nombre, f.p, rango.nombre,
+            local top = RP:PuestoMundial(f.nombre)
+            lineas[#lineas + 1] = format("%d. %s%s - %d pts (%s)%s", f.pos, f.nombre, top and (" [TOP " .. top .. "]") or "", f.p, rango.nombre,
                 prog and (" - " .. prog) or "")
         end
     end
     return table.concat(lineas, "\n")
+end
+
+---------------------------------------------------------------------
+-- 3.2: insignias TOP 1 - TOP 10 del ranking mundial
+-- Mundial = todos los jugadores que conoce tu addon (hermandad, banda y canal global).
+---------------------------------------------------------------------
+local topCache, topCuando = {}, 0
+
+function RP:TopMundial()
+    if GetTime() - topCuando < 15 then return topCache end
+    topCuando = GetTime()
+    local filas = RP:DatosRanking("todos")
+    local nuevo = {}
+    for _, f in ipairs(filas) do
+        if f.p and f.p > 0 and f.pos <= RP.TOP_MUNDIAL then nuevo[f.nombre] = f.pos end
+    end
+    topCache = nuevo
+    -- Aviso al entrar en el top o subir dentro de él
+    local yo = UnitName("player")
+    local mio = nuevo[yo]
+    local antes = RP.char.mejorTop
+    if mio and (not antes or mio < antes) then
+        RP.char.mejorTop = mio
+        RP:After(0.1, function()
+            RP:Print(format("¡Insignia %s del ranking mundial!", RP:TextoInsignia(mio)))
+            RP:Notificar("Insignia TOP " .. mio, "Ranking mundial de RaiderPoints", RP:ColorTop(mio))
+        end)
+    end
+    return topCache
+end
+
+function RP:PuestoMundial(nombre)
+    return RP:TopMundial()[nombre]
+end
+
+function RP:ColorTop(pos)
+    return RP.COLOR_TOP[pos] or RP.COLOR_TOP.otros
+end
+
+-- "TOP 3" con su color (y una estrella en el podio)
+function RP:TextoInsignia(pos)
+    if not pos then return "" end
+    local estrella = pos <= 3 and "|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_1:12:12:0:0|t" or ""
+    return estrella .. RP:ColorHex(RP:ColorTop(pos)) .. "TOP " .. pos .. "|r"
 end

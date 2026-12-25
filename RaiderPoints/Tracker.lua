@@ -41,6 +41,7 @@ function RP:ActualizarZona()
     if not RP.enBanda then RP.encuentro = nil end
     if RP.enBanda ~= antes then
         RP:Debug(RP.enBanda and ("Entraste en la banda: " .. tostring(nombre)) or "Saliste de la banda.")
+        if RP.enBanda then RP:After(10, function() RP:PedirRecuperacion() end) end
     end
     RP:RefrescarUI()
 end
@@ -416,10 +417,24 @@ function RP:RegistrarKill(jefe, fuente, e)
     p.u = time()
     if duracion and duracion > 10 and (not p.m or duracion < p.m) then p.m = floor(duracion) end
     ch.stats.kills = ch.stats.kills + 1
+    RP:AnotarTestigos(clave)
 
     local nombreInst = GetInstanceInfo()
     if nombreInst then RP.db.instancias[banda.clave] = nombreInst end
 
+    -- 3.2: a partir de aquí el kill ya está anotado. Si algo de lo que sigue (puntos, avisos,
+    -- ventana, red) da un error, se informa pero el jefe queda marcado igual.
+    local ok, err = pcall(RP.PuntuarKill, RP, jefe, modo, clave, primera, duracion, dragones, fuente)
+    if not ok then geterrorhandler()(err) end
+    RequestRaidInfo()
+    RP:OfrecerGuardar(jefe, modo)
+    RP:Debug(format("Kill registrado: %s (%s) vía %s", jefe.nombre, modo, tostring(fuente)))
+    pcall(RP.RefrescarUI, RP)
+end
+
+function RP:PuntuarKill(jefe, modo, clave, primera, duracion, dragones, fuente)
+    local ch = RP.char
+    local banda = jefe.banda
     -- Puntos: una vez por jefe y modo en cada ID de banda
     local texto = format("%s (%s)", jefe.nombre, modo)
     local ahora = time()
@@ -444,7 +459,7 @@ function RP:RegistrarKill(jefe, fuente, e)
         if #extras > 0 then texto = texto .. " [" .. table.concat(extras, ", ") .. "]" end
 
         ch.premiado[clave] = ahora + 86400   -- provisional; se ajusta con el bloqueo real
-        RP.pendienteBloqueo[clave] = {banda = banda, modo = modo}
+        RP.pendienteBloqueo[clave] = modo    -- 3.2: guardado en el personaje
 
         local real = RP:SumarPuntos(puntos, "kill", texto)
         if RP.db.config.avisarChat then
@@ -459,9 +474,40 @@ function RP:RegistrarKill(jefe, fuente, e)
     if fuente ~= "grito" and fuente ~= "red" then
         RP:PrepararAprendizaje(jefe)
     end
-    RequestRaidInfo()
-    RP:Debug(format("Kill registrado: %s (%s) vía %s", jefe.nombre, modo, tostring(fuente)))
-    RP:RefrescarUI()
+end
+
+---------------------------------------------------------------------
+-- 3.2: guardar al momento. WoW solo escribe las SavedVariables al salir o al recargar:
+-- si el juego se cierra de golpe, se pierde lo de la sesión. Tras cada jefe, ya fuera de
+-- combate, se ofrece recargar (un clic: el juego no deja hacerlo solo).
+---------------------------------------------------------------------
+StaticPopupDialogs["RAIDERPOINTS_GUARDAR"] = {
+    text = "|cff33ccffRaiderPoints:|r %s registrado.\n¿Guardar ahora? Recarga la interfaz (unos segundos) y así no se pierde aunque el juego se cierre.",
+    button1 = "Guardar",
+    button2 = "Ahora no",
+    button3 = "No preguntar más",
+    OnAccept = function() ReloadUI() end,
+    OnAlt = function()
+        RP.db.config.ofrecerGuardar = false
+        RP:Print("Ya no se ofrecerá guardar tras cada jefe. Usa |cff33bfff/rp guardar|r para guardar o |cff33bfff/rp guardar auto|r para volver a activarlo.")
+    end,
+    timeout = 60,
+    whileDead = 1,
+    hideOnEscape = 1,
+}
+
+function RP:OfrecerGuardar(jefe, modo)
+    if not RP.db.config.ofrecerGuardar then return end
+    RP.guardarTexto = format("%s (%s)", jefe.nombre, modo)
+    if RP.esperaGuardar then return end
+    local intentos = 0
+    RP.esperaGuardar = RP:Cada(2, function()
+        intentos = intentos + 1
+        if intentos > 90 then RP:Cancelar(RP.esperaGuardar); RP.esperaGuardar = nil; return end
+        if RP:GrupoEnCombate() or RP.encuentro or InCombatLockdown() then return end
+        RP:Cancelar(RP.esperaGuardar); RP.esperaGuardar = nil
+        StaticPopup_Show("RAIDERPOINTS_GUARDAR", RP.guardarTexto)
+    end)
 end
 
 -- Kill recibido de otro miembro de la banda (p. ej. si estabas muerto lejos del jefe).
@@ -584,14 +630,20 @@ function RP:ActualizarBloqueos()
     RP.bloqueos = lista
 
     -- Ajustar la caducidad de los kills puntuados al reinicio real de su ID
-    for clave, info in pairs(RP.pendienteBloqueo) do
-        local tam = RP.MODOS[info.modo].tam
-        for _, b in ipairs(lista) do
-            if b.banda == info.banda and b.tam == tam then
+    for clave, modo in pairs(RP.pendienteBloqueo) do
+        local idJefe = clave:match("^(.-)|")
+        local jefe = RP.jefePorId[idJefe or ""]
+        if type(modo) ~= "string" or not RP.MODOS[modo] or not jefe then
+            RP.pendienteBloqueo[clave] = nil
+        else
+          local tam = RP.MODOS[modo].tam
+          for _, b in ipairs(lista) do
+            if b.banda == jefe.banda and b.tam == tam then
                 RP.char.premiado[clave] = b.caduca
                 RP.pendienteBloqueo[clave] = nil
                 break
             end
+          end
         end
     end
     RP:RefrescarUI()
@@ -606,20 +658,29 @@ function RP:BloqueosDeBanda(banda)
     return res
 end
 
+local SEMANA = 7 * 86400
+
+-- 3.2: ¿el jefe se mató (en un modo de ese tamaño) dentro de la semana del bloqueo b?
+local function MatadoEnBloqueo(jefe, b)
+    local pr = RP.char.progreso[jefe.id]
+    if not pr then return false end
+    for _, modo in ipairs(b.banda.modos) do
+        local p = pr[modo]
+        if p and p.u and RP.MODOS[modo].tam == b.tam and p.u > b.caduca - SEMANA and p.u <= b.caduca then return true end
+        local caduca = RP.char.premiado[jefe.id .. "|" .. modo]
+        if caduca and RP.MODOS[modo].tam == b.tam and math.abs(caduca - b.caduca) < 3600 then return true end
+    end
+    return false
+end
+
+function RP:MatadoEnBloqueo(jefe, b) return MatadoEnBloqueo(jefe, b) end
+
 -- Jefes que registraste dentro de un ID concreto (por tamaño y fecha de reinicio)
 function RP:JefesEnBloqueo(b)
     local muertos = {}
     if not b.banda then return muertos end
     for _, jefe in ipairs(b.banda.jefes) do
-        for _, modo in ipairs(b.banda.modos) do
-            if RP.MODOS[modo].tam == b.tam then
-                local caduca = RP.char.premiado[jefe.id .. "|" .. modo]
-                if caduca and math.abs(caduca - b.caduca) < 3600 then
-                    muertos[#muertos + 1] = jefe
-                    break
-                end
-            end
-        end
+        if MatadoEnBloqueo(jefe, b) then muertos[#muertos + 1] = jefe end
     end
     return muertos
 end
@@ -627,7 +688,14 @@ end
 -- ¿El jefe ya cayó en tu ID actual de ese modo?
 function RP:JefeEnIDActual(jefe, modo)
     local caduca = RP.char.premiado[jefe.id .. "|" .. modo]
-    return caduca and caduca > time()
+    if caduca and caduca > time() then return true end
+    -- 3.2: también si cayó durante la semana de un ID activo de ese tamaño
+    local p = RP.char.progreso[jefe.id] and RP.char.progreso[jefe.id][modo]
+    if not (p and p.u) then return false end
+    for _, b in ipairs(RP:BloqueosDeBanda(jefe.banda)) do
+        if b.tam == RP.MODOS[modo].tam and p.u > b.caduca - SEMANA then return true end
+    end
+    return false
 end
 
 function RP:TextoBloqueo(b)

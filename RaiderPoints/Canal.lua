@@ -3,9 +3,8 @@
 -- En 3.3.5 SendAddonMessage no admite canales personalizados, así que se usa un canal de chat
 -- normal: los mensajes llevan una etiqueta fija y se ocultan de todas las ventanas de chat.
 --
--- Para no saturar el canal no hay "pregunta y respuesta": cada jugador anuncia su estado
--- al conectarse, cuando cambian sus puntos (como mucho cada 5 min) y cada 15 min.
--- Los datos recibidos se guardan en la caché (60 días), así que el ranking "Todos" se va llenando.
+-- Lo que se envía y cada cuánto lo decide Cuenta.lua: presentación al conectarse, respuesta a quien llega,
+-- cambios de puntos y un latido -- Los datos recibidos se guardan en la caché (60 días), así que el ranking "Todos" se va llenando.
 
 RaiderPoints = RaiderPoints or {}
 local RP = RaiderPoints
@@ -13,7 +12,6 @@ local RP = RaiderPoints
 RP.CANAL = "RaiderPoints"
 local ETIQUETA = "RPS:"
 local CADA_LATIDO = 900        -- anuncio periódico (s)
-local ESPERA_CAMBIO = 300      -- agrupación de cambios de puntos (s)
 
 local canalBajo = RP.CANAL:lower()
 local intentos = 0
@@ -83,24 +81,26 @@ end
 ---------------------------------------------------------------------
 -- Envío
 ---------------------------------------------------------------------
-local function EnviarAlCanal()
-    if not RP:CanalGlobalActivo() then return end
-    local id = IdCanal()
-    if not id then return end
-    SendChatMessage(ETIQUETA .. RP:MensajeEstado(), "CHANNEL", nil, id)
-end
+function RP:CanalListo() return RP:CanalGlobalActivo() and IdCanal() ~= nil end
 
-function RP:DifundirCanal(inmediato)
-    if not RP:CanalGlobalActivo() or not IdCanal() then return end
-    RP:Agrupar("estadoCanal", inmediato and 3 or ESPERA_CAMBIO, EnviarAlCanal)
+function RP:EnviarCanal(msg)
+    local id = RP:CanalGlobalActivo() and IdCanal()
+    if id then SendChatMessage(ETIQUETA .. msg, "CHANNEL", nil, id) end
 end
 
 function RP:IniciarCanal()
     RP:After(8, function() RP:UnirseCanal() end)
     -- Latido periódico, desfasado al azar para que no coincidan todos los jugadores
-    RP:After(60 + math.random() * 240, function()
-        EnviarAlCanal()
-        RP:Cada(CADA_LATIDO, EnviarAlCanal)
+    -- Saludo en cuanto el canal esté listo: los que ya estaban contestan sin esperar a su latido
+    local intentos = 0
+    local function Saludar()
+        intentos = intentos + 1
+        if RP:CanalListo() then RP:DifundirCanal(true) elseif intentos < 10 then RP:After(15, Saludar) end
+    end
+    RP:After(12 + math.random() * 6, Saludar)
+    RP:After(300 + math.random() * 600, function()
+        RP:DifundirCanal()
+        RP:Cada(CADA_LATIDO, function() RP:DifundirCanal() end)
     end)
 end
 
@@ -114,13 +114,18 @@ eventos:SetScript("OnEvent", function(_, _, msg, autor, _, cadena, _, _, _, _, b
     if msg:sub(1, #ETIQUETA) ~= ETIQUETA then return end
     if not EsNuestroCanal(cadena, base) then return end
     if autor == UnitName("player") then return end
-    local tipo, _, puntos, clase, kills, prog = strsplit("~", msg:sub(#ETIQUETA + 1))
+    local tipo, _, puntos, clase, kills, prog, firma, alt, dp = strsplit("~", msg:sub(#ETIQUETA + 1))
+    if tipo == "Q2" then RP:ResponderRecuperacion(autor, puntos == "1", clase, "canal") return end   -- alguien busca lo que no registró
+    if tipo == "J2" then RP:RecibirRecuperado(autor, puntos, clase) return end
+    if tipo == "A" then RP:RecibirFichas(puntos, clase, "canal") return end
+    if tipo == "N" then RP:RecibirConocidos(autor, puntos, "canal") return end
     if tipo ~= "S" then return end
     puntos = tonumber(puntos)
     if not puntos or puntos < 0 or puntos > 10000000 then return end
     if clase and clase ~= "" and not RAID_CLASS_COLORS[clase] then return end
     if prog and #prog > 0 and not prog:match("^[%w:,]+$") then return end
-    RP:RecibirEstado(autor, puntos, clase, kills, prog)
+    if firma and not firma:match("^%x+$") then return end
+    RP:RecibirEstado(autor, puntos, clase, kills, prog, firma, alt, dp)
 end)
 
 local function Filtro(_, _, _, _, _, cadena, _, _, _, _, base)
