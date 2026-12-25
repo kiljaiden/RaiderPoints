@@ -11,6 +11,10 @@ Puntúa tu trayectoria en bandas (RP) y mazmorras (DP) con reglas iguales para t
 > [!NOTE]
 > Esta página describe la versión **6.5.0**. Los archivos de este repositorio son todavía de la **3.1.1**, que no tiene todas estas funciones. La nueva se subirá pronto.
 
+<p align="center">
+  <img src="captura.png" alt="RaiderPoints en el juego" width="900">
+</p>
+
 ## Funciones
 
 ### Puntos de banda (RP)
