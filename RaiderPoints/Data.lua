@@ -5,7 +5,7 @@
 RaiderPoints = RaiderPoints or {}
 local RP = RaiderPoints
 
-RP.VERSION = "6.5.0"
+RP.VERSION = "6.5.1"
 RP.PREFIJO = "RaiderPts"   -- prefijo de mensajes de addon (máx. 16 caracteres)
 RP.PROTOCOLO = "1"
 

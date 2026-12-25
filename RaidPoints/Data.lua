@@ -5,7 +5,7 @@ if RaidPointsLite.reposo then return end -- RaiderPoints - Data.lua
 RaiderPoints = RaiderPoints or {}
 local RP = RaiderPoints
 
-RP.VERSION = "Lite 1.2.0"
+RP.VERSION = "Lite 1.2.1"
 RP.PREFIJO = "RaiderPts"   -- prefijo de mensajes de addon (máx. 16 caracteres)
 RP.PROTOCOLO = "1"
 
