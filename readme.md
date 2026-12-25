@@ -1,92 +1,116 @@
-# 🏆 Raider Points (WotLK 3.3.5a)
+<p align="center">
+  <img src="logo.png" alt="RaiderPoints" width="200">
+</p>
 
-![Version](https://img.shields.io/badge/versión-3.1.1-blue)
-![WoW Version](https://img.shields.io/badge/WoW-3.3.5a%20(WotLK)-orange)
-![License](https://img.shields.io/badge/licencia-MIT-green)
+<h1 align="center">RaiderPoints</h1>
 
-**Raider Points** es un addon para *World of Warcraft: Wrath of the Lich King (3.3.5a)* diseñado para evaluar, puntuar y clasificar automáticamente el rendimiento de los jugadores en bandas (raids). Utiliza un sistema de reglas fijas e idénticas para todos los usuarios y comparte los datos mediante sincronización P2P descentralizada, sin necesidad de administradores ni servidores externos.
+Puntúa tu trayectoria en bandas (RP) y mazmorras (DP) con reglas iguales para todos. Se sincroniza entre jugadores, sin servidores ni administradores.
+
+![versión](https://img.shields.io/badge/versión-6.5.0-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
+
+> [!NOTE]
+> Esta página describe la versión **6.5.0**. Los archivos de este repositorio son todavía de la **3.1.1**, que no tiene todas estas funciones. La nueva se subirá pronto.
+
+## Funciones
+
+### Puntos de banda (RP)
+
+- Las 9 bandas de Wrath of the Lich King, por jefe y dificultad.
+- Cada jefe puntúa una vez por modo en cada bloqueo.
+- Reconoce jefes que se rinden, a Valithria, la Batalla de Naves y los Campeones.
+- Aprende los gritos de victoria de tu servidor.
+
+### Puntos de mazmorra (DP)
+
+- Puntos por cada jefe de mazmorra; el último vale doble.
+
+### Ranking y medallas
+
+- Ranking con comparación entre jugadores e insignias para los 10 primeros.
+- 18 medallas.
+- Información al pasar el ratón sobre otro jugador.
+
+### Tus personajes
+
+- Todos los personajes de tu cuenta en una página.
+- `Buscar cuentas.cmd` reúne los de tus otras cuentas de este equipo. Solo lee los datos de RaiderPoints.
+
+### Sincronización
+
+- Por grupo, banda, hermandad y canal oculto, sin susurros.
+- Recupera jefes que tu addon no registró, con los datos de tus compañeros.
+
+### Protección
+
+- Fichas firmadas y bóveda que comprueba tus datos.
+- Nadie puede borrar los puntos de otro.
+
+## Reglas de puntuación
+
+| Acción | Puntos |
+|---|---|
+| Derrotar a un jefe | Base del jefe × dificultad: 10 Normal ×1, 25 Normal ×1,5, 10 Heroico ×2, 25 Heroico ×3 |
+| Primera vez en ese modo | +50 % |
+| Sartharion con dragones | +25 % por cada dragón vivo |
+| Tiempo en banda | +1 cada 5 minutos |
+| Morir en un jefe | −2 |
+| Derrota de la banda | −5 |
+
+## Rangos
+
+| Rango | RP | Rango | RP |
+|---|---|---|---|
+| Madera | 0 | Diamante | 10 000 |
+| Piedra | 250 | Maestro | 15 000 |
+| Hierro | 600 | Gran Maestro | 22 000 |
+| Bronce | 1 000 | Héroe | 30 000 |
+| Plata | 2 000 | Dragón | 40 000 |
+| Oro | 3 500 | Leyenda | 55 000 |
+| Platino | 6 000 | | |
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `/rp`, `/raiderpoints`, `/grp` | Abre o cierra la ventana |
+| `/rp perfil, progreso, mazmorras, ranking, historial, medallas, cuenta, opciones` | Abre esa página |
+| `/rp ver <jugador>` | Puntos guardados de un jugador |
+| `/rp sync` | Sincroniza ahora |
+| `/rp recuperar` | Pide a tus compañeros lo que no registraste |
+| `/rp ids` | Tus bloqueos y jefes derrotados |
+| `/rp boveda` | Estado de la protección |
+| `/rp guardar` | Guarda ya tu progreso (recarga) |
+| `/rp guardar auto` | Lo ofrece tras cada jefe |
+| `/rp gritos` | Gritos aprendidos |
+| `/rp estado` | Estado del detector |
+| `/rp minimapa` | Muestra u oculta el botón |
+| `/rp debug` | Mensajes técnicos |
+
+## Instalación
+
+1. Descarga el archivo cuando esté disponible y descomprímelo.
+2. Copia la carpeta en `World of Warcraft/Interface/AddOns`:
+   - `RaiderPoints`
+3. Reinicia el juego y activa el addon en la pantalla de personajes.
+
+## Versión Lite
+
+También habrá una versión Lite (1.2.0), más sencilla y ligera, en la carpeta `RaidPoints`.
+
+## Más addons de la Comunidad Wargames
+
+Cada addon es independiente y funciona por separado.
+
+[Centinela Suite](https://github.com/kiljaiden/CentinelaSuite) · [Arsenal BiS](https://github.com/kiljaiden/ArsenalBiS) · [Casa de Subastas](https://github.com/kiljaiden/CasaDeSubastas) · [Raid Roll Remix](https://github.com/kiljaiden/RaidRollRemix) · [Campañas de Guerra](https://github.com/kiljaiden/Campanasdeguerrra)
+
+Todos los addons están en el [perfil de KilJaiden](https://github.com/kiljaiden).
+
+## Licencia
+
+Desde la 6.5.0, todos los derechos reservados: puedes instalarlo y usarlo gratis, y hace falta permiso escrito del autor para modificarlo, redistribuirlo o venderlo. La versión 3.1.1 se publicó aquí como MIT y conserva esa licencia.
 
 ---
 
-## ✨ Características Principales
+**Creado por Don Arequipa** (KilJaiden), líder de la Comunidad Wargames. [Canal de YouTube](https://www.youtube.com/@Comunidad-Wargames)
 
-* **📊 Sistema de Puntuación Automático (RP):** Calcula puntos por derrotar jefes, tiempo activo en banda y aplica penalizaciones justas por muertes y wipes.
-* **🎖️ Sistema de 7 Rangos:** Progresa desde *Bronce* hasta *Gran Maestro* a medida que acumulas Raider Points.
-* **🧠 Detector Inteligente de Encuentros (9 Bandas):**
-  * Soporta las 9 bandas de WotLK (*Naxxramas, El Sagrario Obsidiana, El Ojo de la Eternidad, La Cámara de Archavon, Guarida de Onyxia, Ulduar, Prueba del Cruzado, Ciudadela de la Corona de Hielo y El Sagrario Rubí*).
-  * Reconoce encuentros especiales sin muerte tradicional: jefes que se rinden (*Hodir, Thorim, Freya, Mimiron, Algalon*), encuentros de sanación (*Valithria Dreamwalker*) y batallas de facción/crossfaction (*Batalla de Naves en ICC* y *Campeones de Facción en PdC*).
-  * **Aprendizaje automático de gritos:** Si juegas en un servidor privado con traducciones personalizadas en los gritos de victoria, el addon los detecta y aprende automáticamente.
-* **🌐 Sincronización P2P Descentralizada:**
-  * Intercambia puntuaciones y progreso automáticamente con tu **Grupo/Banda** y **Hermandad** mediante canales ocultos del juego (`SendAddonMessage`).
-  * Incluye un canal global silencioso (`RaiderPoints`) completamente oculto del chat para descubrir y almacenar en caché (por 60 días) el progreso de otros jugadores del servidor.
-* **🔍 Integración en Tooltips:** Al pasar el cursor sobre cualquier jugador (aliado o de la facción contraria en servidores *crossfaction*), muestra su puntuación con el color de su rango, su mejor avance en bandas y el total de jefes derrotados.
-* **🗓️ Control Estricto de IDs de Banda:** Cruza los bloqueos del juego con los registros del addon para evitar puntuaciones duplicadas en un mismo ID y mostrar exactamente qué jefes ya han sido eliminados en cada save activo.
-* **🖥️ Interfaz Gráfica Completa (5 Pestañas):** Perfil, Progreso detallado por jefe/dificultad, Ranking global/hermandad/banda con exportación a texto (ideal para Discord), Historial de movimientos y Opciones.
-
----
-
-## ⚖️ Reglas de Puntuación y Rangos
-
-La puntuación mínima es `0` RP y las reglas son fijas para garantizar rankings transparentes:
-
-### Ganancia y Pérdida de Puntos
-| Acción | Puntos (RP) | Detalles |
-| :--- | :---: | :--- |
-| **Derrota de Jefe** | `Base × Peso × Dificultad` | **Multiplicadores:** `10N` (x1), `25N` (x1.5), `10H` (x2), `25H` (x3). Solo puntúa 1 vez por modo en cada ID. |
-| **Primera vez (First Kill)** | `+50%` extra | Bonificación única la primera vez que derrotas a un jefe en un modo específico. |
-| **Sartharion + Dragones** | `+25%` por dragón | Bonificación adicional por cada draco que permanezca vivo al derrotar a Sartharion. |
-| **Tiempo en Banda** | `+1 RP` | Por cada **5 minutos** continuos dentro de una banda (en grupo y sin estado AFK). |
-| **Muerte en Encuentro** | `-2 RP` | Por morir durante un combate contra un jefe (ignora *Fingir muerte* y la cinemática de *The Lich King*). |
-| **Wipe de la Banda** | `-5 RP` | Confirmado tras 120 segundos para evitar falsos positivos. |
-
-### Jerarquía de Rangos
-1. 🥉 **Bronce:** `0 RP`
-2. 🥈 **Plata:** `500 RP`
-3. 🥇 **Oro:** `1,500 RP`
-4. 💠 **Platino:** `3,500 RP`
-5. 💎 **Diamante:** `7,000 RP`
-6. 👑 **Maestro:** `12,000 RP`
-7. 🔥 **Gran Maestro:** `20,000 RP`
-
----
-
-## 📥 Instalación
-
-1. Descarga la última versión del repositorio (botón verde **Code** $\rightarrow$ **Download ZIP**).
-2. Extrae el contenido del archivo comprimido.
-3. Asegúrate de que la carpeta principal se llame exactamente `RaiderPoints` (sin `-main` o `-master` al final) y contenga los archivos `.toc` y `.lua` directamente en su interior.
-4. Copia la carpeta `RaiderPoints` dentro de tu directorio de addons de World of Warcraft:
-   ```text
-   World of Warcraft/Interface/AddOns/RaiderPoints
-   ```
-5. Reinicia el juego (o escribe `/reload` si ya estabas conectado) y asegúrate de tenerlo activado en la pantalla de selección de personajes.
-
----
-
-## ⌨️ Comandos Disponibles
-
-Puedes utilizar cualquiera de los siguientes alias en el chat: **`/rp`**, **`/raiderpoints`** o **`/grp`**.
-
-| Comando | Descripción |
-| :--- | :--- |
-| `/rp` | Abre o cierra la ventana principal del addon. |
-| `/rp perfil` | Abre directamente la pestaña de **Perfil**. |
-| `/rp progreso` | Abre directamente la pestaña de **Progreso**. |
-| `/rp ranking` | Abre directamente la pestaña de **Ranking**. |
-| `/rp historial` | Abre directamente la pestaña de **Historial**. |
-| `/rp opciones` | Abre directamente la pestaña de **Opciones**. |
-| `/rp ver <jugador>` | Muestra en el chat los RP, rango y progreso guardado de un jugador específico. |
-| `/rp sync` | Fuerza una sincronización inmediata con tu grupo/banda, hermandad y canal global. |
-| `/rp ids` | Lista en el chat tus IDs de banda activos, tiempo para el reinicio y jefes derrotados. |
-| `/rp gritos` | Muestra los gritos de victoria aprendidos automáticamente en tu servidor. |
-| `/rp estado` | Muestra el estado actual del detector de encuentros y temporizadores de wipe. |
-| `/rp minimapa` | Muestra u oculta el botón alrededor del minimapa. |
-| `/rp debug` | Activa o desactiva los mensajes técnicos de depuración en el chat. |
-
----
-
-## 🤝 Contribuciones y Soporte
-
-¿Encontraste un error en algún encuentro o tienes una sugerencia para mejorar el addon?
-* Abre un **Issue** detallando el problema, el nombre del jefe y el servidor en el que juegas.
-* Los **Pull Requests** son siempre bienvenidos.
+<sub>Proyecto de fans, no oficial. World of Warcraft pertenece a Blizzard Entertainment.</sub>
