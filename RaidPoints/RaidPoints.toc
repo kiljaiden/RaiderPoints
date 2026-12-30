@@ -2,7 +2,7 @@
 ## Title: Raider Points |cff33bfffLite|r
 ## Notes: Versión ligera de RaiderPoints: los mismos puntos, protección y sincronización en una sola ventana. Si el completo está activado, se queda en reposo.
 ## Author: Don Arequipa - Líder de la Comunidad Wargames
-## Version: 1.2.1
+## Version: 1.2.2
 ## X-Icon: Interface\AddOns\RaidPoints\Media\Emblema
 ## X-Dedicatoria: Creado por Don Arequipa - Líder de la Comunidad Wargames
 ## X-License: Todos los derechos reservados (ver LICENCIA.txt)
@@ -10,6 +10,7 @@
 ## SavedVariablesPerCharacter: RaidPointsLiteCharDB
 
 Inicio.lua
+CanalComun.lua
 Data.lua
 Core.lua
 Tracker.lua

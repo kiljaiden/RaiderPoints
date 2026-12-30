@@ -1,15 +1,16 @@
 -- RaiderPoints - Canal.lua
--- Sincronización global mediante un canal de chat propio y oculto.
+-- Sincronización global por el canal oculto «ComunidadWargames», común a los addons sin familia (CanalComun.lua).
 -- En 3.3.5 SendAddonMessage no admite canales personalizados, así que se usa un canal de chat
 -- normal: los mensajes llevan una etiqueta fija y se ocultan de todas las ventanas de chat.
 --
 -- Lo que se envía y cada cuánto lo decide Cuenta.lua: presentación al conectarse, respuesta a quien llega,
 -- cambios de puntos y un latido -- Los datos recibidos se guardan en la caché (60 días), así que el ranking "Todos" se va llenando.
 
+local YO = ...      -- carpeta del addon: RaiderPoints o RaidPoints
 RaiderPoints = RaiderPoints or {}
 local RP = RaiderPoints
 
-RP.CANAL = "RaiderPoints"
+RP.CANAL = "ComunidadWargames"
 local ETIQUETA = "RPS:"
 local CADA_LATIDO = 900        -- anuncio periódico (s)
 
@@ -24,9 +25,7 @@ function RP:CanalGlobalActivo()
 end
 
 local function IdCanal()
-    local id = GetChannelName(RP.CANAL)
-    if id and id > 0 then return id end
-    return nil
+    return ComunidadWargamesCanal and ComunidadWargamesCanal:Indice() or nil
 end
 
 -- ¿El evento de chat es de nuestro canal? arg4 = "5. RaiderPoints", arg9 = "RaiderPoints"
@@ -36,32 +35,17 @@ local function EsNuestroCanal(cadena, base)
     return nombre and nombre:lower() == canalBajo
 end
 
--- Quita el canal de todas las ventanas de chat (no debe verse nunca)
-local function OcultarDeVentanas()
-    for i = 1, NUM_CHAT_WINDOWS do
-        local marco = _G["ChatFrame" .. i]
-        if marco and ChatFrame_RemoveChannel then ChatFrame_RemoveChannel(marco, RP.CANAL) end
-    end
-end
-
 ---------------------------------------------------------------------
 -- Unirse / salir
 ---------------------------------------------------------------------
 function RP:UnirseCanal()
     if not RP:CanalGlobalActivo() then return end
-    if IdCanal() then
-        OcultarDeVentanas()
-        return
-    end
+    if not ComunidadWargamesCanal then return end
+    ComunidadWargamesCanal:Usar(YO)
+    if IdCanal() then return end
     intentos = intentos + 1
-    if JoinTemporaryChannel then
-        JoinTemporaryChannel(RP.CANAL)
-    else
-        JoinChannelByName(RP.CANAL)
-    end
     RP:After(3, function()
         if IdCanal() then
-            OcultarDeVentanas()
             intentos = 0
             RP:Debug("Unido al canal de sincronización global.")
             RP:DifundirCanal(true)
@@ -75,7 +59,7 @@ function RP:UnirseCanal()
 end
 
 function RP:SalirCanal()
-    if IdCanal() then LeaveChannelByName(RP.CANAL) end
+    if ComunidadWargamesCanal then ComunidadWargamesCanal:Soltar(YO) end
 end
 
 ---------------------------------------------------------------------
@@ -84,12 +68,11 @@ end
 function RP:CanalListo() return RP:CanalGlobalActivo() and IdCanal() ~= nil end
 
 function RP:EnviarCanal(msg)
-    local id = RP:CanalGlobalActivo() and IdCanal()
-    if id then SendChatMessage(ETIQUETA .. msg, "CHANNEL", nil, id) end
+    if RP:CanalListo() then ComunidadWargamesCanal:Enviar(ETIQUETA .. msg) end
 end
 
 function RP:IniciarCanal()
-    RP:After(8, function() RP:UnirseCanal() end)
+    RP:After(8, function() if RP:CanalGlobalActivo() then RP:UnirseCanal() else RP:SalirCanal() end end)
     -- Latido periódico, desfasado al azar para que no coincidan todos los jugadores
     -- Saludo en cuanto el canal esté listo: los que ya estaban contestan sin esperar a su latido
     local intentos = 0

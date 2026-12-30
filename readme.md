@@ -6,10 +6,10 @@
 
 Puntúa tu trayectoria en bandas (RP) y mazmorras (DP) con reglas iguales para todos. Se sincroniza entre jugadores, sin servidores ni administradores.
 
-![versión](https://img.shields.io/badge/versión-6.5.1-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
+![versión](https://img.shields.io/badge/versión-6.5.2-blue) ![WoW](https://img.shields.io/badge/WoW-3.3.5a-orange) ![idioma](https://img.shields.io/badge/idioma-español-green)
 
 > [!NOTE]
-> Esta página describe la versión **6.5.1**. Los archivos de este repositorio son todavía de la **3.1.1**, que no tiene todas estas funciones. La nueva se subirá pronto.
+> **[Descargar la versión 6.5.2](https://github.com/kiljaiden/RaiderPoints/releases/latest)**
 
 <p align="center">
   <img src="captura.png" alt="RaiderPoints en el juego" width="900">
@@ -99,7 +99,7 @@ Puntúa tu trayectoria en bandas (RP) y mazmorras (DP) con reglas iguales para t
 
 ## Versión Lite
 
-También habrá una versión Lite (1.2.1), más sencilla y ligera, en la carpeta `RaidPoints`.
+Hay una versión Lite, más sencilla y ligera, en la carpeta `RaidPoints`. Su ZIP está en la misma página de descarga.
 
 ## Más addons de la Comunidad Wargames
 

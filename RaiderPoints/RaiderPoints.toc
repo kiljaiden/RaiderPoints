@@ -2,7 +2,7 @@
 ## Title: Raider Points
 ## Notes: RaiderPoints (bandas) y DungeonPoints (mazmorras) para WotLK 3.3.5: puntos automáticos por jefes, progreso, ranking, historial y sincronización firmada. Tus datos están protegidos por la bóveda.
 ## Author: Don Arequipa - Líder de la Comunidad Wargames
-## Version: 6.5.1
+## Version: 6.5.2
 ## X-Icon: Interface\AddOns\RaiderPoints\Media\Emblema
 ## X-Dedicatoria: Creado por Don Arequipa - Líder de la Comunidad Wargames
 ## X-License: Todos los derechos reservados (ver LICENCIA.txt)
@@ -10,6 +10,7 @@
 ## SavedVariables: RaiderPointsDB
 ## SavedVariablesPerCharacter: RaiderPointsCharDB
 
+CanalComun.lua
 Data.lua
 Core.lua
 Tracker.lua
